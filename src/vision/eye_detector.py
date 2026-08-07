@@ -1,3 +1,4 @@
+print("Loading eye_detector.py")
 """
 Eye landmark extraction.
 
@@ -17,8 +18,23 @@ RIGHT_EYE = [
     387, 386, 385, 384, 398
 ]
 
+LEFT_EAR_POINTS = [
+    33, 160, 158, 133, 153, 144
+]
+
+RIGHT_EAR_POINTS = [
+    362, 385, 387, 263, 373, 380
+]
+
 
 class EyeDetector:
+
+    def get_left_ear_points(self, face):
+        return [face[i] for i in LEFT_EAR_POINTS]
+
+
+    def get_right_ear_points(self, face):
+        return [face[i] for i in RIGHT_EAR_POINTS]
 
     def get_left_eye(self, face_landmarks):
         return [face_landmarks[i] for i in LEFT_EYE]
