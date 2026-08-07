@@ -3,6 +3,8 @@ import cv2
 from camera.webcam import Webcam
 from vision.face_landmarker import FaceLandmarkerService
 from vision.renderer import FaceRenderer
+from vision.eye_detector import EyeDetector
+from vision.eye_renderer import EyeRenderer
 
 def main():
 
@@ -12,6 +14,9 @@ def main():
 
     renderer = FaceRenderer()
 
+    eye_detector = EyeDetector()
+    eye_renderer = EyeRenderer()
+
     while True:
 
         frame = webcam.read()
@@ -20,6 +25,16 @@ def main():
             break
 
         result = detector.detect(frame)
+
+        if result.face_landmarks:
+
+            face = result.face_landmarks[0]
+
+            left_eye = eye_detector.get_left_eye(face)
+            right_eye = eye_detector.get_right_eye(face)
+
+            frame = eye_renderer.draw_eye(frame, left_eye)
+            frame = eye_renderer.draw_eye(frame, right_eye)
 
         frame = renderer.draw_landmarks(
             frame,
