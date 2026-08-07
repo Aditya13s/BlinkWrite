@@ -7,6 +7,7 @@ from vision.eye_detector import EyeDetector
 from vision.eye_renderer import EyeRenderer
 from vision.ear import EARCalculator
 from vision.blink_detector import BlinkDetector
+from vision.blink_state_machine import BlinkStateMachine
 
 def main():
 
@@ -20,6 +21,8 @@ def main():
     eye_renderer = EyeRenderer()
 
     blink_detector = BlinkDetector()
+
+    state_machine = BlinkStateMachine()
 
     while True:
 
@@ -42,12 +45,19 @@ def main():
 
             ear = (left_ear + right_ear) / 2
 
-            if blink_detector.is_blinking(ear):
-                status = "BLINK"
-            else:
-                status = "OPEN"
+            is_blinking = blink_detector.is_blinking(ear)
 
-            print(f"EAR: {ear:.3f} | {status}", end="\r")
+            blink_duration = state_machine.update(is_blinking)
+
+            status = "BLINK" if is_blinking else "OPEN"
+
+            print(
+                f"EAR: {ear:.3f} | {status}",
+                end="\r",
+            )
+
+            if blink_duration is not None:
+                print(f"\nBlink Duration: {blink_duration:.3f} sec")
 
             left_eye = eye_detector.get_left_eye(face)
             right_eye = eye_detector.get_right_eye(face)
