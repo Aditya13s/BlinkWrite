@@ -1,21 +1,26 @@
+from camera.webcam import Webcam
 import cv2
 
-cap = cv2.VideoCapture(0)
 
-if not cap.isOpened():
-    print("Unable to open camera")
-    exit()
+def main():
 
-while True:
-    ret, frame = cap.read()
+    webcam = Webcam()
 
-    if not ret:
-        break
+    while True:
 
-    cv2.imshow("Eye Blink Morse Typer", frame)
+        frame = webcam.read()
 
-    if cv2.waitKey(1) & 0xFF == ord("q"):
-        break
+        if frame is None:
+            break
 
-cap.release()
-cv2.destroyAllWindows()
+        cv2.imshow("BlinkWrite", frame)
+
+        if cv2.waitKey(1) == ord("q"):
+            break
+
+    webcam.release()
+    cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
