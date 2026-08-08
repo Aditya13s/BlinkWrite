@@ -1,12 +1,9 @@
 class MorseBuffer:
-    """
-    Stores the current Morse symbols for a single letter.
-    """
 
     def __init__(self):
         self.buffer = ""
 
-    def add(self, symbol: str):
+    def add(self, symbol):
         self.buffer += symbol
 
     def get(self):

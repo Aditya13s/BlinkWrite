@@ -3,7 +3,7 @@ import time
 
 class MorseTimeout:
 
-    LETTER_TIMEOUT = 1.0  # seconds
+    LETTER_TIMEOUT = 1.0
 
     def __init__(self):
         self.last_symbol_time = None
@@ -20,3 +20,6 @@ class MorseTimeout:
             time.time() - self.last_symbol_time
             >= self.LETTER_TIMEOUT
         )
+
+    def reset(self):
+        self.last_symbol_time = None

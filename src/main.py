@@ -1,9 +1,19 @@
-from core import BlinkWriteApp
+import sys
+
+from PyQt6.QtWidgets import QApplication
+
+from ui import MainWindow
 
 
 def main():
-    app = BlinkWriteApp()
-    app.run()
+
+    qt = QApplication(sys.argv)
+
+    window = MainWindow()
+
+    window.show()
+
+    sys.exit(qt.exec())
 
 
 if __name__ == "__main__":
