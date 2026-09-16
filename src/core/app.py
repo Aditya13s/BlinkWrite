@@ -23,7 +23,6 @@ class BlinkWriteApp:
         if self.debug:
             print(*args, **kwargs)
     
-
     def __init__(self):
         self.debug = True
         # -----------------------------
@@ -67,6 +66,7 @@ class BlinkWriteApp:
 
         self.current_letter = ""
         self.current_text = ""
+        self.clear_generation = 0
 
     # ==========================================================
     # Main Loop
@@ -97,6 +97,11 @@ class BlinkWriteApp:
     def process_frame(self, frame):
 
         result = self.detector.detect(frame)
+
+        # DEBUG: verify current text on every frame
+        self.log(
+            f"STATE TEXT: {self.current_text!r}",
+        )
 
         if not result.face_landmarks:
             self.current_status = "NO FACE"
@@ -161,33 +166,54 @@ class BlinkWriteApp:
     # ==========================================================
 
     def process_morse(self):
-        # ---------- Decode Letter ----------
+
+        # ----------------------------------------------------------
+        # Decode letter
+        # ----------------------------------------------------------
 
         if self.timeout.should_decode():
+
             code = self.buffer.get()
 
             if code:
+
                 letter = self.decoder.decode(code)
 
                 if letter:
+
                     self.current_letter = letter
+
                     self.text_buffer.add(letter)
+
                     self.current_text = self.text_buffer.get()
+
                     self.print_status()
 
+                # Always clear Morse buffer after decoding
                 self.buffer.clear()
                 self.current_buffer = ""
                 self.current_symbol = ""
 
             self.timeout.reset()
 
-        # ---------- Add Space ----------
+        # ----------------------------------------------------------
+        # Add space
+        # ----------------------------------------------------------
 
         if self.word_timeout.should_add_space():
-            self.text_buffer.add_space()
-            self.current_text = self.text_buffer.get()
+
+            # Only add a space if we actually have text
+            if self.current_text:
+
+                self.text_buffer.add_space()
+
+                self.current_text = self.text_buffer.get()
+
+                self.log(
+                    f"\nTyped Text : {self.current_text}"
+                )
+
             self.word_timeout.reset()
-            self.log(f"\nTyped Text : {self.current_text}")
 
     # ==========================================================
     # Rendering
@@ -216,6 +242,29 @@ class BlinkWriteApp:
         self.log(f"Typed Text     : {self.current_text}")
         self.log("==============================")
 
+    def clear_text(self):
+        """Completely reset all typing and Morse state."""
+
+        # Change generation so any pending input belongs
+        # to the old session and must be ignored.
+        self.clear_generation += 1
+
+        self.text_buffer.clear()
+        self.current_text = ""
+
+        self.buffer.clear()
+        self.current_buffer = ""
+
+        self.current_symbol = ""
+        self.current_letter = ""
+
+        self.timeout.reset()
+        self.word_timeout.reset()
+
+        self.current_status = "OPEN"
+
+        print(">>> FULL CLEAR <<<")
+
     # ==========================================================
     # Cleanup
     # ==========================================================
@@ -227,7 +276,6 @@ class BlinkWriteApp:
     @property
     def frame(self):
         return self.current_frame
-
 
     @property
     def typed_text(self):
